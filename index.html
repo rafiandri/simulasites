@@ -1,0 +1,116 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simulasi Tes Online Magang Bakti BCA</title>
+<meta name="claude:search" content="Latihan mandiri tes online magang berbahasa Indonesia dengan tes verbal, numerik, ability to learn, dan personality. Ada timer, pembahasan, dan riwayat nilai. Bukan soal resmi.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--tx:#10213f;--mut:#56647e;--ln:#d5ddeb;--nv:#0a2350;--ac:#1565d8;--on:#fff;--soft:#e5eefc;--warn:#b25b00;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#081226;--card:#101e3a;--tx:#e8eefb;--mut:#9fadca;--ln:#27395f;--nv:#061a40;--ac:#5b9bff;--on:#04122c;--soft:#1a305a;--warn:#ffb457}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#081226;--card:#101e3a;--tx:#e8eefb;--mut:#9fadca;--ln:#27395f;--nv:#061a40;--ac:#5b9bff;--on:#04122c;--soft:#1a305a;--warn:#ffb457}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Poppins,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.6rem;line-height:1.3;margin:0}h2{font-size:1.1rem}
+.hero{background:var(--nv);color:#fff;border-radius:16px;padding:24px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.grid .card{margin:0}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:10px 14px;min-height:44px}
+input{width:100%;font-size:16px}button{cursor:pointer}.p{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mut{color:var(--mut);font-size:.87rem}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.sel{background:var(--soft);border-color:var(--ac);font-weight:600}
+.q{white-space:pre-line;font-size:1.05rem}
+.top{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:8px 0;z-index:2}
+.time{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.nums button{padding:0}.nums .f{border:2px solid var(--warn);color:var(--warn)}.nums .now{outline:3px solid var(--tx)}
+dialog{border:0;border-radius:12px;background:var(--card);color:var(--tx);max-width:340px}
+@media print{button,.no{display:none!important}.hero{color:#000;background:none}.card{break-inside:avoid}}
+</style></head><body><main id="app"></main><dialog id="dlg"><p id="msg"></p><div class="row"><button id="no">Batal</button><button id="yes" class="p">Ya, lanjutkan</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('bk_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('bk_'+k,JSON.stringify(v))}catch{}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const CAT={v:['SMART GMA – Verbal',17,4],n:['SMART GMA – Numerical',15,5],l:['SMART Ability to Learn',15,5],p:['SMART Personality',100,15]};
+const B={v:[],n:[],l:[],p:[]};
+const add=(c,q,a,w,e)=>B[c].push({id:c+(B[c].length+1),q,a:String(a),w:w.map(String),e});
+const pairs=s=>s.split(',').map(x=>x.split('='));
+/* Verbal */
+const SIN=pairs('akurat=tepat,abadi=kekal,cermat=teliti,gigih=ulet,hemat=irit,lazim=umum,mutakhir=terbaru,nisbi=relatif,pakar=ahli,sahih=valid,andal=tangguh,bonafide=tepercaya secara usaha,dedikasi=pengabdian,efisien=berdaya guna,fiktif=rekaan,garda=pengawal,hibah=pemberian,implisit=tersirat,jeda=sela,kendala=hambatan,lugas=apa adanya,mandiri=swadaya,niaga=dagang,opsi=pilihan,prioritas=hal yang diutamakan,rancu=kacau,sinkron=serentak,tentatif=belum pasti,urgen=mendesak,valid=berlaku');
+const ANT=pairs('optimis=pesimis,statis=dinamis,surplus=defisit,maju=mundur,rajin=malas,boros=hemat,asli=tiruan,sementara=permanen,eksplisit=implisit,heterogen=homogen,modern=kuno,untung=rugi,padat=lengang,sukar=mudah,tinggi=rendah,gelap=terang,ramai=sepi,debit=kredit,ekspor=impor,konkret=abstrak,induksi=deduksi,mayor=minor,naik=turun,longgar=ketat,senior=junior');
+const words=(L,t,verb)=>L.forEach(([x,y],i)=>add('v',`${t} kata "${x.toUpperCase()}" adalah …`,y,[1,7,13].map(k=>L[(i+k)%L.length][1]),`"${y}" ${verb} "${x}".`));
+words(SIN,'Sinonim','bermakna sama dengan');words(ANT,'Antonim','berlawanan makna dengan');
+[['tempat bekerja','dokter=rumah sakit,guru=sekolah,hakim=pengadilan,koki=dapur,pilot=kokpit,petani=sawah,pustakawan=perpustakaan,teller=bank'],['alat kerja','penulis=pena,pelukis=kuas,penjahit=jarum,nelayan=jaring,tukang kayu=gergaji,fotografer=kamera,petani=cangkul,dokter=stetoskop'],['hasil olahan','padi=beras,susu=keju,kedelai=tempe,tebu=gula,gandum=tepung,kapas=benang,kayu=kertas,anggur=kismis']].forEach(([r,s])=>{const L=pairs(s);L.forEach(([x,y],i)=>{const[c,d]=L[(i+3)%8];add('v',`${x} : ${y} = ${c} : …`,d,[1,4,6].map(k=>L[(i+3+k)%8][1]),`Hubungannya ${r}: ${x} dengan ${y}, ${c} dengan ${d}.`)})});
+'analis,karyawan,pelatihan;kasir,petugas,seragam;manajer,pemimpin,rapat;peserta,pelamar,tes;auditor,pemeriksa,sertifikasi;nasabah prioritas,nasabah,layanan khusus;magang,pekerja,pembekalan;supervisor,pengawas,evaluasi;relawan,anggota,orientasi;kurir,mitra,verifikasi;dosen,pengajar,seminar;atlet,olahragawan,latihan'.split(';').forEach(s=>{const[a,b,c]=s.split(',');add('v',`Semua ${a} adalah ${b}. Semua ${b} mengikuti ${c}. Kesimpulan yang tepat …`,`Semua ${a} mengikuti ${c}`,[`Semua yang mengikuti ${c} adalah ${a}`,`Sebagian ${a} tidak mengikuti ${c}`,`Semua ${b} adalah ${a}`],`${a} termasuk ${b}, sehingga ikut mengikuti ${c}. Kebalikannya belum tentu benar.`)});
+'Ani,Budi,Citra;Dedi,Eka,Fajar;Gita,Hadi,Intan;Joko,Kiki,Lina;Made,Nina,Oki;Putu,Rani,Sari;Tono,Umar,Vina;Wawan,Yuni,Zaki;Bayu,Dina,Feri;Hana,Ivan,Kevin;Lia,Miko,Nadia;Rio,Sinta,Tari'.split(';').forEach(s=>{const[a,b,c]=s.split(',');add('v',`${a} datang lebih awal daripada ${b}. ${c} datang lebih lambat daripada ${b}. Siapa yang datang paling awal?`,a,[b,c,'Tidak dapat ditentukan'],`Urutannya ${a}, ${b}, ${c}.`)});
+'apel,mangga,jeruk,wortel;merpati,elang,pipit,kelelawar;meja,kursi,lemari,jendela;Merkurius,Venus,Mars,Bulan;emas,perak,tembaga,plastik;biola,gitar,harpa,seruling;Januari,Maret,Mei,Senin;segitiga,persegi,lingkaran,kubus'.split(';').forEach(s=>{const x=s.split(','),o=x.pop();add('v',`Manakah yang tidak sekelompok?`,o,x,`${x.join(', ')} satu kelompok; ${o} berbeda.`)});
+[['Menabung rutin, walau kecil, membantu membentuk dana darurat.','Gagasan utama bacaan','Menabung rutin membantu menyiapkan dana darurat',['Dana darurat harus besar sejak awal','Menabung hanya untuk orang kaya','Belanja harus dihentikan']],['Antrean digital mengurangi kerumunan, tetapi sebagian nasabah lansia masih perlu dibantu petugas.','Simpulan yang sesuai','Layanan digital tetap memerlukan pendampingan',['Semua lansia menolak teknologi','Petugas tidak lagi dibutuhkan','Antrean digital menambah kerumunan']],['Kata sandi sebaiknya unik dan tidak dibagikan kepada siapa pun, termasuk yang mengaku petugas.','Sikap yang tepat','Menolak memberikan kata sandi',['Memberikannya kepada petugas','Memakai satu sandi untuk semua akun','Mengirimnya lewat pesan']],['Tim yang mencatat kesalahan tanpa saling menyalahkan lebih cepat memperbaiki proses.','Pernyataan yang sejalan','Pencatatan terbuka mendukung perbaikan',['Kesalahan sebaiknya disembunyikan','Menyalahkan mempercepat perbaikan','Proses tidak perlu diperbaiki']]].forEach(([t,q,a,w])=>add('v',`${t}\n\n${q} adalah …`,a,w,`Bacaan menyatakan: ${t}`));
+/* Numerik: dihitung oleh kode */
+const num=(c,q,a,e,k=2)=>add(c,q,a,[a+k,a-k,a+2*k],e);
+for(let n=0;n<13;n++){
+let s=3+n,d=4+n%5;num('n',`${s}, ${s+d}, ${s+2*d}, ${s+3*d}, …`,s+4*d,`Selalu ditambah ${d}.`);
+num('n',`${s}, ${s+2}, ${s+6}, ${s+12}, ${s+20}, …`,s+30,'Selisihnya 2, 4, 6, 8, lalu 10.');
+let h=(n+4)*20000,r=[10,15,20,25,30][n%5],a=h*(100-r)/100;num('n',`Harga Rp${h} mendapat diskon ${r}%. Harga bayar (rupiah)?`,a,`${h} × ${100-r}% = ${a}.`,5000);
+let x=2+n%4,y=x+1+n%3,u=n+4;num('n',`Rasio staf A : B = ${x} : ${y}. Total ${(x+y)*u} orang. Banyak staf B?`,y*u,`${y}/${x+y} × ${(x+y)*u} = ${y*u}.`);
+let m=60+n;num('n',`Nilai tiga tes: ${m}, ${m+6}, ${m+12}. Nilai keempat agar rata-rata ${m+9}?`,m+18,`4 × ${m+9} − ${3*m+18} = ${m+18}.`);
+num('n',`${n+3} orang menyelesaikan pekerjaan dalam ${2*n+10} hari. Jika ${2*n+6} orang, berapa hari?`,n+5,`Pekerja 2 kali lipat, waktu menjadi setengah.`);
+let v=40+3*n,t=2+n%3;num('n',`Jarak ${v*t} km ditempuh dalam ${t} jam. Kecepatan (km/jam)?`,v,`${v*t} ÷ ${t} = ${v}.`,5);
+let p=20+n,z=35+2*n;num('n',`Transaksi (Januari → Februari)\nCabang A: ${p} → ${p+8}\nCabang B: ${z} → ${z+n+3}\nTotal kenaikan?`,n+11,`8 + ${n+3} = ${n+11}.`)}
+/* Ability to learn */
+const AR='↑↗→↘↓↙←↖',SH='●▲■◆★';
+for(let n=0;n<15;n++){
+let a=n+4,b=2+n%4;num('l',`Aturan baru: a ◆ b = (a × b) − a.\nBerapa ${a} ◆ ${b+1}?`,a*b,`(${a} × ${b+1}) − ${a} = ${a*b}.`);
+let i=n%8,s=n<8?1:3,f=k=>AR[(i+k*s)%8];add('l',`Arah panah berikutnya?\n${f(0)}  ${f(1)}  ${f(2)}  ${f(3)}  ?`,f(4),[f(5),f(6),f(7)],`Panah berputar ${s*45}° searah jarum jam.`);
+let st=n%5,g=2+(n/5|0),L=k=>String.fromCharCode(65+st+k*g);add('l',`${L(0)}, ${L(1)}, ${L(2)}, ${L(3)}, …`,L(4),[1,-1,2].map(k=>String.fromCharCode(L(4).charCodeAt(0)+k)),`Setiap huruf melompat ${g} posisi.`);
+let len=3+(n/5|0),S=k=>SH[(n%5+k%len)%5],len2=len+2;add('l',`Lanjutkan pola:\n${[...Array(len2)].map((_,k)=>S(k)).join('  ')}  ?`,S(len2),[...SH].filter(c=>c!==S(len2)).slice(0,3),`Pola berulang tiap ${len} simbol.`);
+let c=n+3;num('l',`Cari angka yang hilang.\n[2, ${c}, ${2*c+1}]\n[3, ${c}, ${3*c+1}]\n[5, ${c}, ?]`,5*c+1,'Kolom 3 = kolom 1 × kolom 2 + 1.');
+let q=n+1;num('l',`Lanjutkan deret: ${1+q}, ${4+q}, ${9+q}, ${16+q}, …`,25+q,`Polanya kuadrat + ${q}.`);
+num('l',`Dalam antrean, Rina urutan ke-${n+6} dari depan dan ke-${n%6+4} dari belakang. Jumlah antrean?`,n+n%6+9,'Depan + belakang − 1.',1)}
+/* Personality: ! = pernyataan terbalik */
+const ASP=['Kerja sama','Kedisiplinan','Tanggung jawab','Integritas','Komunikasi','Orientasi pelayanan','Ketelitian','Adaptasi','Manajemen waktu','Menghadapi tekanan'];
+['saya senang membantu rekan|saya berbagi informasi dengan tim|saya menghargai pendapat berbeda|!saya lebih suka mengabaikan tim|saya ikut mencari kesepakatan','saya datang tepat waktu|saya mengikuti prosedur|saya menepati jadwal|!saya sering menunda aturan|saya konsisten meski tidak diawasi','saya menuntaskan tugas|saya mengakui kekeliruan|saya menindaklanjuti janji|!saya mencari orang lain untuk disalahkan|saya siap menanggung hasil kerja','saya berkata jujur|saya menjaga rahasia|saya menolak jalan pintas yang melanggar aturan|!saya menutupi kesalahan kecil|saya memisahkan urusan pribadi dan tugas','saya menyampaikan ide dengan jelas|saya mendengarkan sampai selesai|saya memastikan pesan dipahami|!saya enggan bertanya saat bingung|saya memberi kabar perkembangan','saya menyapa dengan ramah|saya berusaha memahami kebutuhan orang|saya sabar menjelaskan|!saya merasa terganggu oleh pertanyaan|saya mencarikan solusi','saya memeriksa ulang pekerjaan|saya memperhatikan detail|saya mencatat hal penting|!saya mengirim hasil tanpa membacanya|saya mencocokkan data','saya terbuka pada perubahan|saya cepat mempelajari cara baru|saya menerima masukan|!saya menolak mengubah kebiasaan|saya tetap produktif di lingkungan baru','saya menyusun prioritas|saya membagi waktu dengan rencana|saya memulai tugas lebih awal|!saya kewalahan karena menunda|saya memantau tenggat','saya tetap tenang|saya fokus mencari solusi|saya meminta bantuan bila perlu|!saya mudah menyerah|saya mengelola emosi'].forEach((s,i)=>['Dalam tugas kelompok','Saat pekerjaan sedang padat','Di lingkungan baru'].forEach(c=>s.split('|').forEach(t=>B.p.push({id:'p'+(B.p.length+1),asp:i,rev:t[0]=='!',q:`${c}, ${t.replace('!','')}.`}))));
+const SK=['Sangat Tidak Setuju','Tidak Setuju','Netral','Setuju','Sangat Setuju'];
+
+let S=load('session',null),view='home',last=null,tick;
+const put=()=>save('session',S);
+const ask=(m,fn)=>{$('#msg').textContent=m;$('#dlg').showModal();$('#no').onclick=()=>$('#dlg').close();$('#yes').onclick=()=>{$('#dlg').close();fn()}};
+function pick(c){let used=load('used_'+c,[]),fresh=mix(B[c].filter(x=>!used.includes(x.id)));const n=CAT[c][1];
+if(fresh.length<n){const rest=mix(B[c].filter(x=>!fresh.includes(x))).slice(0,n-fresh.length);fresh=fresh.concat(rest);used=[]}
+const got=fresh.slice(0,n);save('used_'+c,used.concat(got.map(x=>x.id)));
+return mix(got).map(x=>{if(c=='p')return{...x,o:SK};const o=mix([x.a,...x.w]);return{id:x.id,q:x.q,e:x.e,o,k:o.indexOf(x.a)}})}
+function begin(cats){const name=($('#nm')?.value||load('name','')).trim();if(!name){$('#nm').focus();$('#nm').placeholder='Isi nama terlebih dahulu';return}save('name',name);
+S={id:'BK-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase(),name,cats,i:0,done:[],start:0,phase:'intro',auto:0,at:Date.now()};put();render()}
+function run(){const c=S.cats[S.i];Object.assign(S,{phase:'run',qs:pick(c),ans:{},flag:{},cur:0,start:Date.now(),end:Date.now()+CAT[c][2]*60000});put();render()}
+function finish(){const c=S.cats[S.i];S.done.push({c,used:Math.round((Math.min(Date.now(),S.end)-S.start)/1000),qs:S.qs,ans:S.ans});S.i++;
+if(S.i<S.cats.length){S.phase='intro';S.auto=Date.now()+15000;put()}else{last={id:S.id,name:S.name,at:S.at,cats:S.cats,done:S.done};save('history',[last,...load('history',[])].slice(0,20));S=null;put();view='result'}render()}
+const score=d=>{let r=0,w=0,e=0;d.qs.forEach((q,i)=>d.ans[i]==null?e++:d.ans[i]===q.k?r++:w++);return{r,w,e,s:Math.round(r/d.qs.length*100)}};
+const grade=s=>s>=85?'Sangat baik':s>=70?'Baik':s>=55?'Cukup':'Perlu latihan lebih lanjut';
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const bar=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
+function home(){const h=load('history',[]);return`<div class="hero"><h1>SIMULASI TES ONLINE MAGANG BAKTI BCA</h1><p>Persiapkan dirimu menghadapi seleksi Magang Bakti BCA.</p><small>Latihan mandiri dengan soal buatan sendiri. Bukan soal resmi, bocoran, atau layanan BCA.</small></div>
+<div class="card"><label for="nm">Nama peserta</label><input id="nm" value="${esc(load('name',''))}"><h2>Petunjuk</h2><p class="mut">Waktu berjalan sejak tombol mulai ditekan dan tetap berjalan saat halaman dimuat ulang. Jawaban tersimpan otomatis di perangkat ini. Saat waktu habis, jawaban dikumpulkan.</p><button class="p" data-a="full">MULAI TES (simulasi lengkap, 147 soal, 29 menit)</button></div>
+<div class="grid">${Object.entries(CAT).map(([k,[n,q,m]])=>`<div class="card"><h2>${n}</h2><p class="mut">${q} soal, ${m} menit. Bank: ${B[k].length} soal.</p><button data-a="one" data-v="${k}">Latihan kategori ini</button></div>`).join('')}</div>
+<h2>Riwayat</h2>${h.length?h.map((x,i)=>`<button class="opt" data-a="hist" data-v="${i}">${new Date(x.at).toLocaleString('id-ID')}, ${esc(x.name)}<br><span class="mut">${x.done.map(d=>CAT[d.c][0]+(d.c=='p'?' selesai':' '+score(d).s)).join('; ')}</span></button>`).join(''):'<p class="mut">Belum ada. Mulai satu latihan untuk melihat nilaimu di sini.</p>'}`}
+function intro(){const c=S.cats[S.i],[n,q,m]=CAT[c];return`<div class="card"><h2>${n}</h2><p>${q} soal dalam ${m} menit. ${c=='p'?'Pilih jawaban yang paling menggambarkan dirimu. Tidak ada benar atau salah.':'Pilih satu jawaban yang paling tepat.'}</p>${S.auto?'<p class="mut">Mulai otomatis dalam <b id="cd"></b> detik.</p>':''}<div class="row"><button class="p" data-a="run">Mulai</button><button data-a="quit">Keluar</button></div></div>`}
+function test(){const c=S.cats[S.i],q=S.qs[S.cur];return`<div class="top"><div class="mut">${CAT[c][0]}, soal ${S.cur+1} dari ${S.qs.length}, terjawab ${Object.keys(S.ans).length}</div><div class="time" id="tm" role="timer"></div><div class="bar"><i id="tb"></i></div></div>
+<div class="card"><p class="q">${esc(q.q)}</p>${q.o.map((o,i)=>`<button class="opt ${S.ans[S.cur]===i?'sel':''}" aria-pressed="${S.ans[S.cur]===i}" data-a="ans" data-v="${i}">${c=='p'?'':'ABCD'[i]+'. '}${esc(o)}</button>`).join('')}</div>
+<div class="row"><button data-a="go" data-v="${S.cur-1}" ${S.cur?'':'disabled'}>SEBELUMNYA</button><button data-a="flag">${S.flag[S.cur]?'Batal ragu':'RAGU-RAGU'}</button><button class="p" data-a="go" data-v="${S.cur+1}" ${S.cur<S.qs.length-1?'':'disabled'}>SELANJUTNYA</button></div>
+<div class="nums">${S.qs.map((_,i)=>`<button class="${S.ans[i]!=null?'sel':''} ${S.flag[i]?'f':''} ${i==S.cur?'now':''}" data-a="go" data-v="${i}">${i+1}</button>`).join('')}</div>
+<p class="mut">Biru muda: terjawab. Garis oranye: ragu-ragu.</p><div class="row"><button data-a="end">Akhiri kategori</button><button data-a="fs">Layar penuh</button><button data-a="quit">Keluar tes</button></div>`}
+function result(){const x=last,obj=x.done.filter(d=>d.c!='p').map(score),sum=k=>obj.reduce((a,b)=>a+b[k],0),tot=x.done.reduce((a,d)=>a+d.qs.length,0),an=x.done.reduce((a,d)=>a+Object.keys(d.ans).length,0);
+return`<div class="hero"><h1>Hasil latihan</h1><p>${esc(x.name)}<br>${new Date(x.at).toLocaleString('id-ID')}<br>ID sesi ${x.id}</p></div><div class="card">Durasi ${fmt(x.done.reduce((a,d)=>a+d.used,0))}. Penyelesaian ${Math.round(an/tot*100)}%.${bar(an/tot*100)}${obj.length?`<p>Benar ${sum('r')}, salah ${sum('w')}, kosong ${sum('e')}</p>`:''}</div>
+<div class="card"><h2>Grafik nilai</h2>${x.done.filter(d=>d.c!='p').map(d=>{const s=score(d);return`<p>${CAT[d.c][0]}: <b>${s.s}</b> (${grade(s.s)})<br><span class="mut">Benar ${s.r}, salah ${s.w}, kosong ${s.e}</span></p>${bar(s.s)}`}).join('')||'<p>Personality tidak diberi nilai.</p>'}<p class="mut">Indikator ini hanya evaluasi latihan, bukan standar kelulusan BCA.</p></div>
+<div class="row"><button class="p" data-a="again">ULANGI TES</button><button data-a="home">Beranda</button></div>
+${x.done.map(d=>d.c=='p'?`<h2>Ringkasan respons Personality</h2><div class="card">${ASP.map((a,i)=>{const v=d.qs.map((q,j)=>q.asp==i&&d.ans[j]!=null?(q.rev?5-d.ans[j]:d.ans[j]+1):0).filter(Boolean),m=v.reduce((p,c)=>p+c,0)/v.length;return`<p>${a}: ${v.length?(m>=3.5?'cenderung mendukung perilaku ini':m>2.5?'cenderung netral atau beragam':'cenderung kurang mendukung perilaku ini')+` (${m.toFixed(1)} dari 5, ${v.length} respons)`:'belum dijawab'}</p>`}).join('')}<p class="mut">Gambaran pola jawaban saja, bukan diagnosis atau penentu kelayakan kerja. Pernyataan bernada negatif dihitung terbalik.</p></div>`:`<h2>Pembahasan ${CAT[d.c][0]}</h2>${d.qs.map((q,i)=>{const a=d.ans[i];return`<div class="card"><p class="q">${i+1}. ${esc(q.q)}</p>Jawabanmu: ${a==null?'kosong':'ABCD'[a]+'. '+esc(q.o[a])}<br>Kunci: ${'ABCD'[q.k]}. ${esc(q.o[q.k])}<br><b>${a===q.k?'✅ Benar':a==null?'⬜ Kosong':'❌ Salah'}</b><p class="mut">${esc(q.e)}</p></div>`}).join('')}`).join('')}`}
+function timer(){if(!S)return;if(S.phase=='run'){const left=Math.max(0,Math.ceil((S.end-Date.now())/1000));if(!left){$('#dlg').close();return finish()}const t=$('#tm');if(t){t.textContent=fmt(left);t.style.color=left<=60?'var(--warn)':'';$('#tb').style.width=left/(CAT[S.cats[S.i]][2]*.6)+'%'}}else if(S.auto){const left=Math.ceil((S.auto-Date.now())/1000);if(left<=0)return run();const e=$('#cd');if(e)e.textContent=left}}
+function render(){app.innerHTML=S?(S.phase=='run'?test():intro()):view=='result'&&last?result():home();timer()}
+app.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(S&&S.phase=='run'&&Date.now()>=S.end)return finish();
+if(a=='full')return begin(Object.keys(CAT));if(a=='one')return begin([v]);if(a=='run')return run();
+if(a=='end')return ask(`Akhiri kategori ini? ${S.qs.length-Object.keys(S.ans).length} soal belum dijawab.`,()=>{if(S?.phase=='run')finish()});
+if(a=='quit')return ask('Keluar dari tes? Sesi ini tidak disimpan ke riwayat.',()=>{S=null;put();view='home';render()});
+if(a=='fs'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});return}
+if(a=='ans'){S.ans[S.cur]=+v;put()}if(a=='flag'){S.flag[S.cur]=!S.flag[S.cur];put()}if(a=='go'){S.cur=+v;put()}
+if(a=='hist'){last=load('history',[])[v];view='result'}if(a=='home')view='home';
+if(a=='again'){save('name',last.name);return begin(last.cats)}
+render();if(a=='hist'||a=='home')scrollTo(0,0)};
+setInterval(timer,500);render();
+</script></body></html>
